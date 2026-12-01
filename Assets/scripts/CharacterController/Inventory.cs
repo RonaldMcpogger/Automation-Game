@@ -190,7 +190,15 @@ public class Inventory : MonoBehaviour
 
     public bool CanAdd(Resource item, int amount = 1)
     {
-        return amount > 0;
+        if (item == null || amount <= 0)
+            return false;
+
+        // InventorySlotList contains UI objects; the Slot list stores the actual contents.
+        foreach (var slot in slots)
+            if (slot.item == null)
+                return true;
+
+        return false;
     }
 
     /// <summary>Returns how many more units of the given resource can currently fit in this inventory.</summary>
@@ -303,7 +311,8 @@ public class Inventory : MonoBehaviour
         long total = recipe.outputAmount;
         foreach (var slot in planned) total += slot.amount;
         reason = "Inventory full. Make room for the output.";
-        if (total > itemCapacity) return false;
+        
+
         int left = recipe.outputAmount;
         int limit = Mathf.Max(1, recipe.outputItem.maxStackSize);
         // Fill matching stacks before using newly freed slots.

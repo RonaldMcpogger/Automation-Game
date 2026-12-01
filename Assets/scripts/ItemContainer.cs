@@ -2,28 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-/// <summary>
-/// Packs Items-tagged rigidbodies into a carry volume.
-///
-/// Stored items are intentionally never parented below the Carry Box Rigidbody. Nested moving
-/// rigidbodies have ambiguous physics ownership and cause the clipping/launch bugs this component
-/// is designed to prevent. Instead, each stored body is kinematic and follows a cached carry-space
-/// pose during the physics step.
-///
-/// Storage lifecycle:
-/// 1. An Items-tagged collider enters CarrySpace and calls TryStoreColliderItem.
-/// 2. The component verifies that the item is not held, has a root Rigidbody, has a free cell,
-///    and can fit after a uniform scale reduction.
-/// 3. StoreItem saves the item's original transform/physics settings, resets its rotation to
-///    world (0, 0, 0), makes the body kinematic, and ignores contacts with the Carry Box only.
-/// 4. ArrangeStoredItems assigns a grid cell, calculates the item's one-time fit scale, centres
-///    its collider in that cell, and caches the final pose relative to the carry area.
-/// 5. FixedUpdate and LateUpdate rebuild each cached pose from the moving carry area so contents
-///    move and rotate with the Carry Box without becoming Rigidbody children of it.
-/// 6. When Carriable grabs an item, StoredItemAnchor calls ReleaseItem. The original scale and
-///    Rigidbody settings are restored, the item is removed from the grid, and remaining contents
-///    are repositioned without being rescaled.
-/// </summary>
+
 [RequireComponent(typeof(BoxCollider))]
 public class ItemContainer : MonoBehaviour
 {
@@ -278,10 +257,6 @@ public class ItemContainer : MonoBehaviour
         return true;
     }
 
-    /// <summary>
-    /// Converts a cached carry-local pose into world space and writes it to the stored Rigidbody.
-    /// Both paths use direct writes so Rigidbody constraints cannot leave an item behind.
-    /// </summary>
     private void SyncStoredPose(StoredItem state, bool immediate)
     {
         if (state.body == null || carrySpace == null)

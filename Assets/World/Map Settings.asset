@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ed6be743cd721354f9253a05dc8c60b2, type: 3}
   m_Name: Map Settings
   m_EditorClassIdentifier: AutomationGame::MapGenerationSettings
-  seed: 104729
+  seed: -1336394527
   mapCenter: {x: 0, y: 0}
   mapSize: {x: 1024, y: 1024}
   heightmapPower: 9
-  verticalSize: 192
-  depthBelowGround: 8
+  verticalSize: 193.6
+  depthBelowGround: 7.3
   clearingCenter: {x: -8, y: 0}
   clearingSize: {x: 112, y: 96}
   clearingBlend: 24
-  hillHeight: 20
+  hillHeight: 23.7
   noiseScale: 160
-  octaves: 3
+  octaves: 2
   persistence: 0.5
   mountainCount: 7
   mountainHeight: 130
