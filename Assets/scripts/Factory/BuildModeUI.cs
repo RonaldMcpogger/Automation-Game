@@ -28,8 +28,23 @@ public class BuildModeUI : MonoBehaviour
         "[1] Conveyor Belt",
         "[2] Smelter",
         "[3] Submission Bin",
-        "[4] Resource Spot"
+        "[4] Resource Spot",
+        "[5] Presser",
+        "[6] Drill"
     };
+
+    /// <summary>Uses the build catalog for the slot labels without requiring the UI to know recipes.</summary>
+    public void SetFactoryDefinitions(FactoryData[] definitions)
+    {
+        if (slotLabels == null || definitions == null)
+            return;
+
+        for (int i = 0; i < slotLabels.Length && i < definitions.Length; i++)
+        {
+            if (definitions[i] != null)
+                slotLabels[i].text = $"[{i + 1}] {definitions[i].DisplayName}";
+        }
+    }
 
     /// <summary>
     /// Creates and attaches the vertical sidebar BuildModeUI directly to the screen Canvas.
@@ -89,14 +104,14 @@ public class BuildModeUI : MonoBehaviour
         {
             panelRect.anchorMin = panelRect.anchorMax = new Vector2(1f, 0.5f);
             panelRect.pivot = new Vector2(1f, 0.5f);
-            panelRect.sizeDelta = new Vector2(250f, 440f);
+            panelRect.sizeDelta = new Vector2(250f, 490f);
             panelRect.anchoredPosition = new Vector2(-24f, 0f);
         }
         else
         {
             panelRect.anchorMin = panelRect.anchorMax = new Vector2(0f, 0.5f);
             panelRect.pivot = new Vector2(0f, 0.5f);
-            panelRect.sizeDelta = new Vector2(250f, 440f);
+            panelRect.sizeDelta = new Vector2(250f, 490f);
             panelRect.anchoredPosition = new Vector2(24f, 0f);
         }
 
@@ -152,7 +167,7 @@ public class BuildModeUI : MonoBehaviour
         subheaderText.fontSize = 12;
         subheaderText.alignment = TextAnchor.MiddleCenter;
         subheaderText.color = new Color(0.65f, 0.7f, 0.75f);
-        subheaderText.text = "Select item or press [1-4]";
+        subheaderText.text = "Select item or press [1-6]";
         subheaderText.raycastTarget = false;
 
         // Vertical Slots Container
@@ -161,7 +176,7 @@ public class BuildModeUI : MonoBehaviour
         var slotsRect = slotsContainer.GetComponent<RectTransform>();
         slotsRect.anchorMin = slotsRect.anchorMax = new Vector2(0.5f, 1f);
         slotsRect.pivot = new Vector2(0.5f, 1f);
-        slotsRect.sizeDelta = new Vector2(230f, 180f);
+        slotsRect.sizeDelta = new Vector2(230f, 226f);
         slotsRect.anchoredPosition = new Vector2(0f, -66f);
         slotsRect.localScale = Vector3.one;
 
@@ -331,7 +346,7 @@ public class BuildModeUI : MonoBehaviour
                         $"• Snap: Smelter / Belt\n" +
                         $"[{widthKey}] Width: {widthStr}\n" +
                         $"[{cancelKey}] Cancel\n" +
-                        $"[1-4] or Scroll: Switch\n" +
+                        $"[1-6] Switch Building\n" +
                         $"[{exitKey}] Exit Build Mode";
                 }
                 else
@@ -341,7 +356,7 @@ public class BuildModeUI : MonoBehaviour
                         $"• Snap: Bin / Belt\n" +
                         $"[{widthKey}] Width: {widthStr}\n" +
                         $"[{cancelKey}] Unpin Start\n" +
-                        $"[1-4] Switch Building\n" +
+                        $"[1-6] Switch Building\n" +
                         $"[{exitKey}] Exit Build Mode";
                 }
             }
@@ -349,10 +364,10 @@ public class BuildModeUI : MonoBehaviour
             {
                 promptText.text =
                     $"[{placeKey}] Place Building\n" +
-                    $"[{rotateKey}] Rotate: {(int)rotation}°\n" +
+                    $"[{rotateKey}] / Scroll: Rotate {(int)rotation}°\n" +
                     $"• Auto-connects to nearby\n" +
                     $"  belts automatically\n" +
-                    $"[1-4] or Scroll: Switch\n" +
+                    $"[1-6] Switch Building\n" +
                     $"[{exitKey}] Exit Build Mode";
             }
         }

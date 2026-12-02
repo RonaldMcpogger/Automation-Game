@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cd79ca07dee05943ab6e8d9713f2388, type: 3}
+  m_Name: Central Storage
+  m_EditorClassIdentifier: Assembly-CSharp::FactoryData
+  factoryPrefab: {fileID: 8001319320146674221, guid: 87b79da4b4a216a48acf6000848b9a60, type: 3}
+  factoryName: Central Storage
+  kind: 1
+  description: Terminal and storage that allows player to access the massive storage
+    system from any terminal
+  placementOffset: {x: 0, y: 0, z: 0}
+  placementRotationOffset: {x: 0, y: 0, z: 0}
+  useTwoPointPlacement: 0
+  inputItem: {fileID: 0}
+  outputItem: {fileID: 0}
+  ValidCraftables: []
+  inputSlotCount: 1
+  outputSlotCount: 1
+  inputPerCycle: 1
+  outputPerCycle: 1
+  inputCapacity: 10
+  outputCapacity: 10
+  processingSeconds: 15.8
+  icon: {fileID: 0}
+  freeToBuild: 0
+  buildCostItem: {fileID: 11400000, guid: 480f5532a25e56348a81936ec6230d4a, type: 2}
+  buildCostAmount: 1

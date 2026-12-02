@@ -7,6 +7,8 @@ using UnityEngine.Splines;
 [RequireComponent(typeof(Collider))]
 public class Conveyor : MonoBehaviour
 {
+    private const float OutputConnectionTolerance = 2.5f;
+
     [Header("Spline Container")]
     [Tooltip("Usually the SplineContainer on this same GameObject.")]
     public SplineContainer ConveyerSpline;
@@ -92,6 +94,41 @@ public class Conveyor : MonoBehaviour
     {
         FindSplineContainer();
         RefreshSplineLength();
+    }
+
+    private void Start()
+    {
+        ValidateOutputConnection();
+    }
+
+    private void ValidateOutputConnection()
+    {
+        if (ConveyerSpline == null || ConveyerSpline.Spline == null)
+            return;
+
+        Vector3 endPosition = ConveyerSpline.EvaluatePosition(1f);
+        if (outputConveyor != null
+            && (outputConveyor.ConveyerSpline == null || outputConveyor.ConveyerSpline.Spline == null
+                || Vector3.Distance(endPosition, outputConveyor.StartPosition) > OutputConnectionTolerance))
+        {
+            if (outputConveyor.inputConveyor == this)
+                outputConveyor.inputConveyor = null;
+            outputConveyor = null;
+        }
+
+        if (outputReceiver == null)
+            return;
+
+        Vector3 receiverPosition = outputReceiver.transform.position + Vector3.up;
+        if (outputReceiver is PresserReceiver || outputReceiver is MachineReceiver)
+            receiverPosition = outputReceiver.transform.position;
+
+        if (Vector3.Distance(endPosition, receiverPosition) > OutputConnectionTolerance)
+        {
+            if (outputReceiver.inputConveyor == this)
+                outputReceiver.inputConveyor = null;
+            outputReceiver = null;
+        }
     }
 
     private void OnValidate() => FindSplineContainer();
@@ -247,10 +284,25 @@ public class Conveyor : MonoBehaviour
         body.isKinematic = attachment.originalKinematic;
         body.useGravity = attachment.originalUseGravity;
 
+        // The spline endpoint is in the belt's end cap. Move the entire item beyond
+        // that cap before restoring physics, otherwise it can immediately collide
+        // with the same belt and attach again instead of leaving the conveyor.
+        Evaluate(t, out Vector3 position, out Vector3 tangent, out Vector3 up);
+        Vector3 travelDirection = speed < 0f ? -tangent : tangent;
+        if (travelDirection.sqrMagnitude > 0.0001f)
+        {
+            float supportDistance = GetSupportDistance(body, up);
+            float exitDistance = GetSupportDistance(body, travelDirection)
+                + Mathf.Max(surfOffset, 0.01f);
+            Vector3 targetCenterOfMass = position
+                + up * (attachment.surfaceHeight + supportDistance + surfOffset)
+                + travelDirection * exitDistance;
+            body.position += targetCenterOfMass - body.worldCenterOfMass;
+        }
+
         if (applyMomentum && !body.isKinematic)
         {
-            Evaluate(t, out _, out Vector3 tangent, out _);
-            body.linearVelocity = tangent.normalized * speed;
+            body.linearVelocity = travelDirection.normalized * Mathf.Abs(speed+1) ;
         }
 
         recentlyReleased[body] = Time.time + Time.fixedDeltaTime * 2f;
@@ -287,6 +339,11 @@ public class Conveyor : MonoBehaviour
     private void Evaluate(float t, out Vector3 position, out Vector3 tangent, out Vector3 up)
     {
         SplineUtility.Evaluate(ConveyerSpline.Spline, t, out float3 localPosition, out float3 localTangent, out float3 localUp);
+        // Straight two-knot belts can have zero Bezier handles at their endpoints.
+        // A short secant still gives a valid exit direction for rotation and release momentum.
+        if (math.lengthsq(localTangent) < 0.00000001f)
+            localTangent = SplineUtility.EvaluatePosition(ConveyerSpline.Spline, Mathf.Clamp01(t + 0.01f))
+                - SplineUtility.EvaluatePosition(ConveyerSpline.Spline, Mathf.Clamp01(t - 0.01f));
         position = ConveyerSpline.transform.TransformPoint((Vector3)localPosition);
         tangent = ConveyerSpline.transform.TransformDirection((Vector3)localTangent).normalized;
         up = ConveyerSpline.transform.TransformDirection((Vector3)localUp).normalized;
