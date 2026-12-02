@@ -213,9 +213,10 @@ public class FactoryPlayer : MonoBehaviour
         int ore = inventory != null ? inventory.GetItemCount(DefaultOreResource) : 0;
         int ingots = inventory != null ? inventory.GetItemCount(DefaultIngotResource) : 0;
         int plates = inventory != null ? inventory.GetItemCount(DefaultPlateResource) : 0;
-        int centralOre = CentralStorage.Instance != null ? CentralStorage.Instance.GetItemCount(DefaultOreResource) : 0;
-        int centralIngots = CentralStorage.Instance != null ? CentralStorage.Instance.GetItemCount(DefaultIngotResource) : 0;
-        int centralPlates = CentralStorage.Instance != null ? CentralStorage.Instance.GetItemCount(DefaultPlateResource) : 0;
+        var centralStorage = CentralStorageManager.EnsureInstance();
+        int centralOre = centralStorage.GetItemCount(DefaultOreResource);
+        int centralIngots = centralStorage.GetItemCount(DefaultIngotResource);
+        int centralPlates = centralStorage.GetItemCount(DefaultPlateResource);
 
         if (resourceBarText != null)
         {
@@ -229,7 +230,7 @@ public class FactoryPlayer : MonoBehaviour
         {
             if (submissionBin != null)
             {
-                int inStorage = CentralStorage.Instance != null ? CentralStorage.Instance.TotalStoredCount : submissionBin.StoredCount;
+                int inStorage = centralStorage.TotalStoredCount;
                 objectiveText.text = submissionBin.GoalReached
                     ? "<b>FACTORY AUTOMATION ACTIVE!</b>\nOres routed to Central Storage. Build & craft using stored items."
                     : $"<b>OBJECTIVE</b>  |  Deposit {submissionBin.targetCount} Ingots to Storage\n"
@@ -271,7 +272,7 @@ public class FactoryPlayer : MonoBehaviour
                 else
                 {
                     string costText = data != null && data.HasBuildCost ? $" ({count} available)" : " (Free)";
-                    promptText.text = $"[B] Exit Build Mode  |  [LMB] Place {data?.DisplayName}{costText}  |  [R] Rotate";
+                    promptText.text = $"[B] Exit Build Mode  |  [LMB] Place {data?.DisplayName}{costText}";
                 }
             }
             else

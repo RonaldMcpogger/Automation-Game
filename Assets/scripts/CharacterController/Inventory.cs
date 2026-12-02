@@ -250,12 +250,12 @@ public class Inventory : MonoBehaviour
             slots[i].amount = planned[i].amount;
         }
 
-        if (fromCentral != null && CentralStorage.Instance != null)
+        if (fromCentral != null)
         {
             foreach (var kvp in fromCentral)
             {
                 if (kvp.Value > 0)
-                    CentralStorage.Instance.TryRemove(kvp.Key, kvp.Value);
+                    CentralStorageManager.EnsureInstance().TryRemove(kvp.Key, kvp.Value);
             }
         }
 
@@ -278,7 +278,7 @@ public class Inventory : MonoBehaviour
         foreach (var requirement in requirements)
         {
             int inBag = GetItemCount(requirement.Key);
-            int inCentral = CentralStorage.Instance != null ? CentralStorage.Instance.GetItemCount(requirement.Key) : 0;
+            int inCentral = CentralStorageManager.EnsureInstance().GetItemCount(requirement.Key);
             if (inBag + inCentral < requirement.Value)
             {
                 reason = $"Need {requirement.Value} {requirement.Key.DisplayName}.";

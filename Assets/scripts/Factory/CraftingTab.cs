@@ -70,8 +70,7 @@ public class CraftingTab : MonoBehaviour
         player = user;
         inventory = Inventory.Instance;
         inventory.Changed += Refresh;
-        if (CentralStorage.Instance != null)
-            CentralStorage.Instance.Changed += Refresh;
+        CentralStorageManager.EnsureInstance().Changed += Refresh;
         resultMessage = string.Empty;
         isCrafting = false;
         craftTimer = 0f;
@@ -85,8 +84,8 @@ public class CraftingTab : MonoBehaviour
     {
         if (isCrafting) CancelCraft();
         if (inventory != null) inventory.Changed -= Refresh;
-        if (CentralStorage.Instance != null)
-            CentralStorage.Instance.Changed -= Refresh;
+        if (CentralStorageManager.Instance != null)
+            CentralStorageManager.Instance.Changed -= Refresh;
         inventory = null;
         ActiveTable = null;
         player = null;
@@ -213,7 +212,7 @@ public class CraftingTab : MonoBehaviour
             foreach (var ingredient in SelectedRecipe.ingredients)
             {
                 int inBag = inventory?.GetItemCount(ingredient.item) ?? 0;
-                int inCentral = CentralStorage.Instance != null ? CentralStorage.Instance.GetItemCount(ingredient.item) : 0;
+                int inCentral = CentralStorageManager.EnsureInstance().GetItemCount(ingredient.item);
                 int total = inBag + inCentral;
                 string sourceDetail = inCentral > 0 ? $" ({inBag} bag, {inCentral} base)" : "";
                 text.AppendLine($"{ingredient.amount} {ingredient.item.DisplayName}  (Have {total}{sourceDetail})");

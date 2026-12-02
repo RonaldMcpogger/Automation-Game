@@ -31,5 +31,5 @@ MonoBehaviour:
   processingSeconds: 2
   icon: {fileID: 0}
   freeToBuild: 0
-  buildCostItem: {fileID: 11400000, guid: e0110003000000000000000000000003, type: 2}
+  buildCostItem: {fileID: 11400000, guid: d3e42484af1240745a7af1b4417bb4c6, type: 2}
   buildCostAmount: 1

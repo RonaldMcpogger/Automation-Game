@@ -20,7 +20,10 @@ public static class CentralStorageUISetup
         if (EditorApplication.isPlayingOrWillChangePlaymode)
             return;
 
-        if (!File.Exists(PrefabPath))
+        // Regenerate prefabs authored before the TMP migration instead of leaving
+        // legacy UnityEngine.UI.Text components serialized in Resources.
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+        if (prefab == null || prefab.GetComponentInChildren<UnityEngine.UI.Text>(true) != null)
             CreateOrRebuildPrefab();
     }
 

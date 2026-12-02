@@ -31,6 +31,6 @@ MonoBehaviour:
   outputCapacity: 10
   processingSeconds: 2.65
   icon: {fileID: 0}
-  freeToBuild: 1
+  freeToBuild: 0
   buildCostItem: {fileID: 11400000, guid: 348695a2e67303644976e14d84257f1f, type: 2}
   buildCostAmount: 1

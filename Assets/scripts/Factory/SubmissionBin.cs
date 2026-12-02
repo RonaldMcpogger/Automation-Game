@@ -42,7 +42,7 @@ public class SubmissionBin : ConveyorReceiver
             if (smelterData != null) res = smelterData.outputItem;
         }
 
-        var storage = CentralStorage.EnsureInstance();
+        var storage = CentralStorageManager.EnsureInstance();
         bool deposited = storage != null ? storage.TryDeposit(res, 1) : (Inventory.Instance != null && Inventory.Instance.TryAdd(res, 1));
         if (!deposited)
             return false;
@@ -68,7 +68,7 @@ public class SubmissionBin : ConveyorReceiver
         if (player == null)
             return false;
 
-        var storage = CentralStorage.Instance;
+        var storage = CentralStorageManager.EnsureInstance();
         Resource itemToGive = acceptedItem;
         if (itemToGive == null)
         {
@@ -153,7 +153,7 @@ public class SubmissionBinInteractable : FactoryInteractable
         var toDeposit = bin.acceptedItem ?? Inventory.Instance.CurrentResource;
         if (toDeposit != null && Inventory.Instance.HasItem(toDeposit, 1))
         {
-            var central = CentralStorage.EnsureInstance();
+            var central = CentralStorageManager.EnsureInstance();
             bool stored = central != null ? central.TryDeposit(toDeposit, 1) : false;
             if (stored)
             {

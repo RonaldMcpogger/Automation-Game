@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -19,26 +20,26 @@ public class CentralStorageUI : MonoBehaviour
     [SerializeField] private CanvasGroup canvasGroup;
 
     [Header("Header")]
-    [SerializeField] private Text capacityText;
+    [SerializeField] private TMP_Text capacityText;
     [SerializeField] private Image capacityFillImage;
     [SerializeField] private Button closeButton;
 
     [Header("Columns")]
-    [SerializeField] private Text inventoryHeaderText;
+    [SerializeField] private TMP_Text inventoryHeaderText;
     [SerializeField] private Transform inventoryContent;
     [SerializeField] private Button depositAllButton;
-    [SerializeField] private Text storageHeaderText;
+    [SerializeField] private TMP_Text storageHeaderText;
     [SerializeField] private Transform storageContent;
 
     [Header("Templates & Footer")]
     [SerializeField] private GameObject rowTemplate;
-    [SerializeField] private Text statusText;
+    [SerializeField] private TMP_Text statusText;
 
     public CentralStorage ActiveStorage { get; private set; }
     public bool IsOpen { get; private set; }
     public string StatusMessage { get; private set; } = string.Empty;
 
-    private Font uiFont;
+    private TMP_FontAsset uiFont;
     private FactoryPlayer player;
     private Inventory boundInventory;
     private bool buttonsWired;
@@ -272,15 +273,17 @@ public class CentralStorageUI : MonoBehaviour
         if (canvasGroup == null)
             canvasGroup = GetComponent<CanvasGroup>();
 
-        if (inventoryContent == null || storageContent == null || rowTemplate == null)
+        // A prefab generated before the TMP migration still contains legacy UI Text
+        // components. Rebuild it so every label, including runtime row labels, is TMP.
+        if (capacityText == null || inventoryHeaderText == null || storageHeaderText == null
+            || statusText == null || inventoryContent == null || storageContent == null || rowTemplate == null)
             BuildDefaultHierarchy();
 
         if (rowTemplate != null && rowTemplate.activeSelf)
             rowTemplate.SetActive(false);
 
         if (uiFont == null)
-            uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")
-                ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
+            uiFont = TMP_Settings.defaultFontAsset;
 
         if (!buttonsWired)
         {
@@ -431,11 +434,11 @@ public class CentralStorageUI : MonoBehaviour
             icon.gameObject.SetActive(hasIcon);
         }
 
-        var nameText = row.transform.Find("Name")?.GetComponent<Text>();
+        var nameText = row.transform.Find("Name")?.GetComponent<TMP_Text>();
         if (nameText != null)
             nameText.text = res.DisplayName;
 
-        var countText = row.transform.Find("Count")?.GetComponent<Text>();
+        var countText = row.transform.Find("Count")?.GetComponent<TMP_Text>();
         if (countText != null)
             countText.text = $"x{count}";
 
@@ -451,7 +454,7 @@ public class CentralStorageUI : MonoBehaviour
             var act = actions[i];
             var btn = btnTransform.GetComponent<Button>();
             var img = btnTransform.GetComponent<Image>();
-            var lbl = btnTransform.GetComponentInChildren<Text>(true);
+            var lbl = btnTransform.GetComponentInChildren<TMP_Text>(true);
 
             if (img != null) img.color = act.color;
             if (lbl != null) lbl.text = act.label;
@@ -469,7 +472,7 @@ public class CentralStorageUI : MonoBehaviour
     {
         var row = CreateUIObject("EmptyRow", parent, typeof(LayoutElement));
         row.GetComponent<LayoutElement>().preferredHeight = 64f;
-        var text = CreateText("Message", row.transform, message, 14, FontStyle.Italic, TextAnchor.MiddleCenter, MutedTextColor);
+        var text = CreateText("Message", row.transform, message, 14, FontStyles.Italic, TextAlignmentOptions.Center, MutedTextColor);
         StretchFull(text.GetComponent<RectTransform>());
     }
 
@@ -496,8 +499,7 @@ public class CentralStorageUI : MonoBehaviour
         if (!TryGetComponent<CanvasGroup>(out canvasGroup))
             canvasGroup = gameObject.AddComponent<CanvasGroup>();
 
-        uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf")
-            ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
+        uiFont = TMP_Settings.defaultFontAsset;
 
         // Clear any partial children before rebuilding
         for (int i = transform.childCount - 1; i >= 0; i--)
@@ -533,7 +535,7 @@ public class CentralStorageUI : MonoBehaviour
         headerRT.sizeDelta = new Vector2(0f, 70f);
         header.GetComponent<Image>().color = new Color(0.06f, 0.08f, 0.12f, 0.98f);
 
-        var title = CreateText("Title", header.transform, "CENTRAL STORAGE", 24, FontStyle.Bold, TextAnchor.MiddleLeft, Color.white);
+        var title = CreateText("Title", header.transform, "CENTRAL STORAGE", 24, FontStyles.Bold, TextAlignmentOptions.MidlineLeft, Color.white);
         var titleRT = title.GetComponent<RectTransform>();
         titleRT.anchorMin = new Vector2(0f, 0f);
         titleRT.anchorMax = new Vector2(0.45f, 1f);
@@ -541,7 +543,7 @@ public class CentralStorageUI : MonoBehaviour
         titleRT.offsetMax = Vector2.zero;
 
         // Capacity label + bar
-        capacityText = CreateText("CapacityText", header.transform, "Capacity: 0 / 9999", 15, FontStyle.Bold, TextAnchor.MiddleRight, MutedTextColor);
+        capacityText = CreateText("CapacityText", header.transform, "Capacity: 0 / 9999", 15, FontStyles.Bold, TextAlignmentOptions.MidlineRight, MutedTextColor);
         var capRT = capacityText.GetComponent<RectTransform>();
         capRT.anchorMin = new Vector2(0.45f, 0.45f);
         capRT.anchorMax = new Vector2(0.84f, 0.92f);
@@ -597,7 +599,7 @@ public class CentralStorageUI : MonoBehaviour
         footerRT.sizeDelta = new Vector2(0f, 44f);
         footer.GetComponent<Image>().color = new Color(0.06f, 0.08f, 0.12f, 0.98f);
 
-        statusText = CreateText("StatusText", footer.transform, string.Empty, 14, FontStyle.Normal, TextAnchor.MiddleLeft, MutedTextColor);
+        statusText = CreateText("StatusText", footer.transform, string.Empty, 14, FontStyles.Normal, TextAlignmentOptions.MidlineLeft, MutedTextColor);
         var statusRT = statusText.GetComponent<RectTransform>();
         StretchFull(statusRT);
         statusRT.offsetMin = new Vector2(20f, 0f);
@@ -633,11 +635,11 @@ public class CentralStorageUI : MonoBehaviour
         iconLE.preferredWidth = 28f;
         iconLE.preferredHeight = 28f;
 
-        var nameText = CreateText("Name", row.transform, "Resource Name", 14, FontStyle.Bold, TextAnchor.MiddleLeft, Color.white);
+        var nameText = CreateText("Name", row.transform, "Resource Name", 14, FontStyles.Bold, TextAlignmentOptions.MidlineLeft, Color.white);
         var nameLE = nameText.gameObject.AddComponent<LayoutElement>();
         nameLE.flexibleWidth = 1f;
 
-        var countText = CreateText("Count", row.transform, "x0", 14, FontStyle.Bold, TextAnchor.MiddleRight, new Color(0.95f, 0.85f, 0.45f, 1f));
+        var countText = CreateText("Count", row.transform, "x0", 14, FontStyles.Bold, TextAlignmentOptions.MidlineRight, new Color(0.95f, 0.85f, 0.45f, 1f));
         var countLE = countText.gameObject.AddComponent<LayoutElement>();
         countLE.preferredWidth = 64f;
 
@@ -654,7 +656,7 @@ public class CentralStorageUI : MonoBehaviour
     }
 
     private void CreateColumn(Transform parent, string name, Vector2 anchorMin, Vector2 anchorMax,
-        string initialTitle, out Text headerLabel, out Transform contentTransform, bool includeDepositAll)
+        string initialTitle, out TMP_Text headerLabel, out Transform contentTransform, bool includeDepositAll)
     {
         var col = CreateUIObject(name, parent, typeof(Image), typeof(Outline));
         var colRT = col.GetComponent<RectTransform>();
@@ -667,7 +669,7 @@ public class CentralStorageUI : MonoBehaviour
         colOutline.effectColor = new Color(0.2f, 0.3f, 0.45f, 0.6f);
         colOutline.effectDistance = new Vector2(1f, -1f);
 
-        headerLabel = CreateText("ColumnHeader", col.transform, initialTitle, 17, FontStyle.Bold, TextAnchor.MiddleLeft, Color.white);
+        headerLabel = CreateText("ColumnHeader", col.transform, initialTitle, 17, FontStyles.Bold, TextAlignmentOptions.MidlineLeft, Color.white);
         var hdrRT = headerLabel.GetComponent<RectTransform>();
         hdrRT.anchorMin = new Vector2(0f, 1f);
         hdrRT.anchorMax = new Vector2(1f, 1f);
@@ -734,15 +736,15 @@ public class CentralStorageUI : MonoBehaviour
         var btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
 
-        var txt = CreateText("Label", go.transform, label, fontSize, FontStyle.Bold, TextAnchor.MiddleCenter, Color.white);
+        var txt = CreateText("Label", go.transform, label, fontSize, FontStyles.Bold, TextAlignmentOptions.Center, Color.white);
         StretchFull(txt.GetComponent<RectTransform>());
         return btn;
     }
 
-    private Text CreateText(string name, Transform parent, string content, int fontSize, FontStyle style, TextAnchor alignment, Color color)
+    private TMP_Text CreateText(string name, Transform parent, string content, int fontSize, FontStyles style, TextAlignmentOptions alignment, Color color)
     {
-        var go = CreateUIObject(name, parent, typeof(Text));
-        var txt = go.GetComponent<Text>();
+        var go = CreateUIObject(name, parent, typeof(TextMeshProUGUI));
+        var txt = go.GetComponent<TMP_Text>();
         txt.font = uiFont;
         txt.text = content;
         txt.fontSize = fontSize;
